@@ -1,3 +1,4 @@
 wxPython
 numpy
 matplotlib
+vtk

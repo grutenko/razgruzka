@@ -890,6 +890,8 @@ class GridEditor(wx.Panel):
             old_row = current_row
             current_row = []
 
+            self._view.SetRowSize(row_index, 16)
+
         # self._render_sizing(begin_batch=False)
 
         if (
@@ -917,7 +919,7 @@ class GridEditor(wx.Panel):
             self._view.SetColSize(col_index, int(size * self._zoom))
 
         for row_index in range(self._view.GetNumberRows()):
-            self._view.SetRowSize(row_index, int(self._original_row_size * self._zoom))
+            self._view.SetRowSize(row_index, 16)
 
         font: wx.Font = self._view.GetDefaultCellFont()
         info: wx.NativeFontInfo = font.GetNativeFontInfo()

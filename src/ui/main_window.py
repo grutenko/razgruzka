@@ -27,7 +27,7 @@ class MainWindow(wx.Frame):
         self.input_panel = InputPanel(self.sw, self.menu, self.toolbar, self.statusbar)
         self.solve_panel = SolvePanel(self.sw)
         self.solve_panel.Hide()
-        self.sw.SplitVertically(self.input_panel, self.solve_panel, -400)
+        self.sw.Initialize(self.input_panel)
         self.sw.SetSashGravity(0.5)
         self.sw.SetMinimumPaneSize(300)
         sz.Add(self.sw, 1, wx.EXPAND)

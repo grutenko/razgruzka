@@ -205,26 +205,6 @@ class InputPanelModel(Model):
                 actual_width=60,
                 cond_format=cond_format,
             ),
-            "puasson": Column(
-                "puasson",
-                FloatCellType(),
-                "Пуассон *",
-                "Пуассон *",
-                init_width=70,
-                actual_width=70,
-                optional=True,
-                cond_format=cond_format,
-            ),
-            "yung": Column(
-                "yung",
-                FloatCellType(),
-                "Юнг *",
-                "Юнг *",
-                init_width=70,
-                actual_width=70,
-                optional=True,
-                cond_format=cond_format,
-            ),
         }
         self.rows = []
         self.insert_row(0)
@@ -525,7 +505,9 @@ class InputPanel(wx.Panel):
         )
         self.grid.Bind(EVT_GRID_EDITOR_STATE_CHANGED, self.on_state_changed)
         self.image_list = wx.ImageList(12, 12)
-        self.nb.AddPage(self.grid, "Разгрузка", True, self.image_list.Add(get_icon("cenarrow")))
+        self.nb.AddPage(
+            self.grid, "Ввод", True, self.image_list.Add(get_icon("cenarrow"))
+        )
         self.bore_hole_grid = GridEditor(
             self.nb,
             InputPanelBoreHoleModel(),
@@ -535,7 +517,12 @@ class InputPanel(wx.Panel):
             header_height=28,
         )
         self.bore_hole_grid.show_errors_view()
-        self.nb.AddPage(self.bore_hole_grid, "Скважины", True, self.image_list.Add(get_icon("cylinder")))
+        self.nb.AddPage(
+            self.bore_hole_grid,
+            "Скважины",
+            True,
+            self.image_list.Add(get_icon("cylinder")),
+        )
         self.puasson_grid = GridEditor(
             self.nb,
             InputPanelPuassonModel(),

@@ -487,8 +487,9 @@ class GridEditor(wx.Panel):
         read_only=False,
         freezed_cols=0,
         command_processor=None,
+        size=wx.DefaultSize
     ):
-        super().__init__(parent)
+        super().__init__(parent, size=size)
         self.menubar: wx.MenuBar = menubar
         self.toolbar: wx.ToolBar = toolbar
         self.statusbar: wx.StatusBar = statusbar
@@ -1003,8 +1004,8 @@ class GridEditor(wx.Panel):
             return result
 
         def run(self):
-            import pandas as pd
-            import xlwings as xw
+            import pandas as pd # type: ignore
+            import xlwings as xw # type: ignore
 
             columns = self.model.get_columns()
             columns_names = list(map(lambda a: a.name_short, columns))

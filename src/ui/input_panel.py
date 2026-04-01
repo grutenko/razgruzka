@@ -484,6 +484,115 @@ class InputPanelBoreHoleModel(Model):
         self.rows.insert(row_index, state)
 
 
+class MeasureModel(Model):
+    def __init__(self):
+        cond_format = CombineCondFormat(
+            [
+                CondFormat(
+                    disable_line_cond_format,
+                    back_color=wx.Colour(243, 243, 243),
+                    font_color=wx.Colour(166, 166, 166),
+                ),
+            ]
+        )
+        self.columns = {
+            "used": Column(
+                "used",
+                CheckBoxCellType(),
+                "Вкл.",
+                "Вкл.",
+                init_width=35,
+                actual_width=35,
+                align=wx.ALIGN_CENTER,
+                cond_format=cond_format,
+            ),
+        }
+        self.rows = []
+
+    def get_columns(self):
+        return list(self.columns.values())
+
+    def insert_row(self, row):
+        self.rows.insert(row, {"used": "1"})
+
+    def get_row_state(self, row):
+        return self.rows[row]
+
+    def delete_row(self, row):
+        del self.rows[row]
+
+    def total_rows(self):
+        return len(self.rows)
+
+    def get_rows_count(self):
+        return self.total_rows()
+
+    def get_value_at(self, col, row):
+        column = list(self.columns.values())[col]
+        return self.rows[row][column.id] if column.id in self.rows[row] else ""
+
+    def set_value_at(self, col, row, value):
+        column = list(self.columns.values())[col]
+        self.rows[row][column.id] = value
+
+    def restore_row(self, row_index, state):
+        self.rows.insert(row_index, state)
+
+class BoreHoleMeasurePanel(wx.Panel):
+    def __init__(self, parent, title):
+        super().__init__(parent)
+        sz = wx.BoxSizer(wx.VERTICAL)
+        collapse = wx.CollapsiblePane(self, label=title)
+        cp = collapse.GetPane()
+        csz = wx.BoxSizer(wx.VERTICAL)
+        self.sw = wx.SplitterWindow(cp, style=wx.SP_LIVE_UPDATE)
+        menu = wx.MenuBar()
+        toolbar = wx.ToolBar(self)
+        statusbar = wx.StatusBar(self)
+        statusbar.SetFieldsCount(4)
+        menu.Hide()
+        toolbar.Hide()
+        statusbar.Hide()
+        self.grid = GridEditor(
+            self.sw,
+            MeasureModel(),
+            menu,
+            toolbar,
+            statusbar,
+            header_height=28,
+            size=wx.Size(-1, 250),
+        )
+        collapse.Expand()
+        self.nb = wx.Notebook(self.sw)
+        self.nb.AddPage(wx.Panel(self.nb), "Главные напряжения")
+        self.sw.SplitVertically(self.grid, self.nb, 900)
+        self.sw.SetMinimumPaneSize(350)
+        self.sw.SetSashGravity(0)
+        csz.Add(self.sw, 1, wx.EXPAND)
+        sz.Add(collapse, 1, wx.EXPAND)
+        cp.SetSizer(csz)
+        self.SetSizer(sz)
+
+class MeasurePanel(wx.Panel):
+    def __init__(self, parent):
+        super().__init__(parent)
+        sz = wx.BoxSizer(wx.VERTICAL)
+        self.p = wx.ScrolledWindow(self)
+        psz = wx.BoxSizer(wx.VERTICAL)
+        mp = BoreHoleMeasurePanel(self.p, title="Вертикальная")
+        psz.Add(mp, 0, wx.EXPAND)
+        mp = BoreHoleMeasurePanel(self.p, title="Горизонтальная 1")
+        psz.Add(mp, 0, wx.EXPAND)
+        mp = BoreHoleMeasurePanel(self.p, title="Горизонтальная 2")
+        psz.Add(mp, 0, wx.EXPAND)
+        self.p.SetSizer(psz)
+        sz.Add(self.p, 1, wx.EXPAND)
+        self.SetSizer(sz)
+        self.p.SetScrollRate(10, 10)
+        self.p.FitInside()
+        self.Layout()
+
+
 class InputPanel(wx.Panel):
     def __init__(self, parent, menubar, toolbar, statusbar):
         super().__init__(parent)
@@ -507,6 +616,13 @@ class InputPanel(wx.Panel):
         self.image_list = wx.ImageList(12, 12)
         self.nb.AddPage(
             self.grid, "Ввод", True, self.image_list.Add(get_icon("cenarrow"))
+        )
+        self.measure_panel = MeasurePanel(self.nb)
+        self.nb.AddPage(
+            self.measure_panel,
+            "Измерения",
+            True,
+            self.image_list.Add(get_icon("cenarrow")),
         )
         self.bore_hole_grid = GridEditor(
             self.nb,
